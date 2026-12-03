@@ -1,4 +1,4 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, useSegments } from 'expo-router';
 
 import { Colors } from '@/constants/colors';
 import { useAuthStore } from '@/store/authStore';
@@ -6,11 +6,12 @@ import { useAuthStore } from '@/store/authStore';
 export default function AuthLayout() {
   const firebaseUid = useAuthStore((s) => s.firebaseUid);
   const profile = useAuthStore((s) => s.profile);
+  const segments = useSegments();
 
   if (firebaseUid && profile) {
     return <Redirect href="/(tabs)" />;
   }
-  if (firebaseUid && !profile) {
+  if (firebaseUid && !profile && segments[1] !== 'onboarding') {
     return <Redirect href="/(auth)/onboarding" />;
   }
 
