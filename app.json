@@ -44,6 +44,14 @@
         {
           "photosPermission": "Ronda necesita acceso a tus fotos para que puedas publicar tus prendas."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "enableSceneSupport": true
+          }
+        }
       ]
     ],
     "experiments": {

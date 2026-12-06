@@ -6,6 +6,7 @@ import {
   getAggregateFromServer,
   getCountFromServer,
   getDoc,
+  getDocFromServer,
   getDocs,
   query,
   updateDoc,
@@ -63,7 +64,7 @@ export async function getUserProfile(uid: string): Promise<UserProfile | null> {
  * consulta es solo para avisar antes de enviar el formulario.
  */
 export async function isUsernameTaken(username: string): Promise<boolean> {
-  const snap = await getDoc(doc(db, 'usernames', normalizeUsername(username)));
+  const snap = await getDocFromServer(doc(db, 'usernames', normalizeUsername(username)));
   return snap.exists();
 }
 
@@ -95,7 +96,7 @@ export async function createUserProfile(input: CreateProfileInput): Promise<User
     isPro: false,
     proSince: null,
     activeListingCount: 0,
-    lastListingOpId: null,
+    // lastListingOpId se escribe al publicar la primera prenda; no al crear el perfil.
     // Contadores reservados para Cloud Functions: se inicializan en cero y
     // ninguna regla permite que el cliente los vuelva a tocar. La app muestra
     // los números reales con getUserStats().

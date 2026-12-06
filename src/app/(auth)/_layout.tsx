@@ -6,7 +6,7 @@ import { useAuthStore } from '@/store/authStore';
 export default function AuthLayout() {
   const firebaseUid = useAuthStore((s) => s.firebaseUid);
   const profile = useAuthStore((s) => s.profile);
-  const segments = useSegments();
+  const segments: readonly string[] = useSegments();
 
   if (firebaseUid && profile) {
     return <Redirect href="/(tabs)" />;
