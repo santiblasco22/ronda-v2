@@ -59,9 +59,9 @@ export default function EditProfileScreen() {
         city,
         avatarUrl,
         socialLinks: {
-          instagram: instagram.trim() || undefined,
-          whatsapp: whatsapp.trim() || undefined,
-          facebook: facebook.trim() || undefined,
+          ...(instagram.trim() ? { instagram: instagram.trim() } : {}),
+          ...(whatsapp.trim() ? { whatsapp: whatsapp.trim() } : {}),
+          ...(facebook.trim() ? { facebook: facebook.trim() } : {}),
         },
       });
       router.back();

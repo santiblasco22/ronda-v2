@@ -32,23 +32,29 @@ export default function OnboardingScreen() {
     if (usernameError) return setError(usernameError);
     if (!displayName.trim()) return setError('Ingresá tu nombre.');
     if (!city.trim()) return setError('Ingresá tu ciudad.');
+    if (displayName.trim().length > 60) return setError('Tu nombre puede tener hasta 60 caracteres.');
+    if (city.trim().length > 60) return setError('Tu ciudad puede tener hasta 60 caracteres.');
 
     setLoading(true);
     try {
       if (await isUsernameTaken(username)) {
-        setError('Ese nombre de usuario ya está en uso.');
-        setLoading(false);
+        setError('Ese nombre de usuario ya está en uso. Probá con otro.');
         return;
       }
       const profile = await createUserProfile({ uid: firebaseUid, email, username, displayName, city });
       setProfile(profile);
     } catch (err) {
       console.warn('[Ronda] Error creando perfil', err);
-      setError(
-        isPermissionDenied(err)
-          ? 'Ese nombre de usuario ya está en uso. Probá con otro.'
-          : 'No pudimos crear tu perfil. Volvé a intentarlo.'
-      );
+      // La reserva puede haberse ocupado después de la primera consulta.
+      // Solo mostramos el error de nombre si el servidor confirma que existe.
+      const permissionDenied = isPermissionDenied(err);
+      const nameTaken = permissionDenied && await isUsernameTaken(username).catch(() => false);
+      setError(nameTaken
+        ? 'Ese nombre de usuario ya está en uso. Probá con otro.'
+        : permissionDenied
+          ? 'No pudimos guardar tu perfil. Probá de nuevo en un rato.'
+          : 'No pudimos crear tu perfil. Volvé a intentarlo.');
+    } finally {
       setLoading(false);
     }
   }
